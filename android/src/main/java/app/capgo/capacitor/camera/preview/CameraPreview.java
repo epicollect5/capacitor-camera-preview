@@ -1423,13 +1423,9 @@ public class CameraPreview extends Plugin implements CameraXView.CameraXViewList
                 // Calculate pixel ratio
                 float pixelRatio = metrics.density;
 
-                // The key insight: JavaScript coordinates are relative to the WebView's viewport
-                // If the WebView is positioned below the status bar (webViewLocationOnScreen[1] > 0),
-                // we need to add that offset when placing native views
-                // Native preview coordinates are relative to the parent container,
-                // while JavaScript coordinates are relative to the WebView. Use
-                // their offset inside that shared parent, not the WebView's absolute
-                // screen position (the parent may already start below the status bar).
+                // JavaScript coordinates are relative to the WebView, while native
+                // preview coordinates are relative to their shared parent. Use the
+                // WebView's offset inside that parent, not its absolute screen Y.
                 int webViewTopInset = Math.max(0, webViewLocationOnScreen[1] - parentLocationOnScreen[1]);
                 boolean isEdgeToEdgeActive = webViewTopInset > 0;
                 int safeAreaTopInsetPx = includeSafeAreaInsets ? getSafeAreaTopInsetPx() : 0;

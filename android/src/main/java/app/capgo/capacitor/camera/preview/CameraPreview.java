@@ -1426,8 +1426,12 @@ public class CameraPreview extends Plugin implements CameraXView.CameraXViewList
                 // The key insight: JavaScript coordinates are relative to the WebView's viewport
                 // If the WebView is positioned below the status bar (webViewLocationOnScreen[1] > 0),
                 // we need to add that offset when placing native views
-                int webViewTopInset = webViewLocationOnScreen[1];
-                boolean isEdgeToEdgeActive = webViewLocationOnScreen[1] > 0;
+                // Native preview coordinates are relative to the parent container,
+                // while JavaScript coordinates are relative to the WebView. Use
+                // their offset inside that shared parent, not the WebView's absolute
+                // screen position (the parent may already start below the status bar).
+                int webViewTopInset = Math.max(0, webViewLocationOnScreen[1] - parentLocationOnScreen[1]);
+                boolean isEdgeToEdgeActive = webViewTopInset > 0;
                 int safeAreaTopInsetPx = includeSafeAreaInsets ? getSafeAreaTopInsetPx() : 0;
 
                 // Log all the positioning information for debugging
@@ -2265,10 +2269,12 @@ public class CameraPreview extends Plugin implements CameraXView.CameraXViewList
             WebView webView = getBridge().getWebView();
             int webViewTopInset = 0;
             boolean isEdgeToEdgeActive = false;
-            if (webView != null) {
+            if (webView != null && webView.getParent() instanceof View) {
                 int[] location = new int[2];
+                int[] parentLocation = new int[2];
                 webView.getLocationOnScreen(location);
-                webViewTopInset = location[1];
+                ((View) webView.getParent()).getLocationOnScreen(parentLocation);
+                webViewTopInset = Math.max(0, location[1] - parentLocation[1]);
                 isEdgeToEdgeActive = webViewTopInset > 0;
             }
 
